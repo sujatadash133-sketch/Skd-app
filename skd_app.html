@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKD App — Class 10 & JEE Focus OS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #040807;
+      --card: rgba(9, 18, 15, 0.80);
+      --border: rgba(52, 211, 153, 0.22);
+      --emerald: #10b981;
+      --lime: #a3e635;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(163, 230, 53, 0.10), transparent 34%),
+        radial-gradient(circle at 52% 96%, rgba(45, 212, 191, 0.10), transparent 44%),
+        linear-gradient(rgba(52, 211, 153, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52, 211, 153, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+      color: #ecfdf5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(163, 230, 53, 0.06);
+    }
+    .glass-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(163, 230, 53, 0.45);
+      box-shadow: 0 22px 46px -14px rgba(16, 185, 129, 0.25);
+    }
+    .glow-text {
+      background: linear-gradient(115deg, #34d399 0%, #a3e635 50%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-btn.active {
+      color: #a3e635;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(163, 230, 53, 0.45);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .blur-answer { filter: blur(6px); user-select: none; transition: filter 0.2s ease; cursor: pointer; }
+    .blur-answer:hover, .blur-answer.revealed { filter: blur(0); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeUp 0.26s ease forwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 36px rgba(16, 185, 129, 0.20), inset 0 0 18px rgba(163, 230, 53, 0.08); }
+      50% { box-shadow: 0 0 60px rgba(163, 230, 53, 0.28), inset 0 0 26px rgba(16, 185, 129, 0.16); }
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(4, 8, 7, 0.9); }
+    ::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(163, 230, 53, 0.5); }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[140] hidden items-center gap-2.5 px-4 py-3 rounded-xl glass border-lime-400/45 text-xs sm:text-sm text-emerald-50 shadow-2xl">
+    <i data-lucide="zap" class="w-4 h-4 text-lime-300 shrink-0"></i>
+    <span id="toast-msg">Updated</span>
+  </div>
+
+  <!-- ==================== FULL-SCREEN APP LOCK INTERCEPTOR (REGAIN-STYLE) ==================== -->
+  <div id="interceptor-overlay" class="fixed inset-0 z-[130] hidden items-center justify-center p-4 bg-[#030706]/96 backdrop-blur-2xl">
+    <div class="max-w-md w-full glass rounded-3xl p-7 sm:p-9 text-center space-y-6 border-rose-500/45 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-rose-500/10 via-transparent to-emerald-500/10 pointer-events-none"></div>
+      <div class="relative space-y-5">
+        <div class="w-20 h-20 mx-auto rounded-full bg-rose-500/15 border-2 border-rose-400/60 flex items-center justify-center shadow-[0_0_40px_rgba(244,63,94,0.35)]">
+          <i data-lucide="shield-ban" class="w-10 h-10 text-rose-400"></i>
+        </div>
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] mono font-bold tracking-widest">
+            STOP! • FOCUS MODE ON
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white pt-1" id="int-app-name">YouTube Blocked</h2>
+          <p class="text-sm text-emerald-100/80 leading-relaxed" id="int-message">
+            <strong class="text-lime-300">SKD App Focus Mode is ON.</strong><br />
+            Your future self is watching right now. Don't trade your rank for 10 seconds of scrolling.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-black/50 border border-emerald-500/25 p-4 flex items-center justify-around text-center">
+          <div>
+            <div class="text-xl font-bold mono text-rose-300" id="int-blocked-count">1</div>
+            <div class="text-[10px] mono uppercase text-slate-400">Urges Blocked</div>
+          </div>
+          <div class="h-8 w-px bg-slate-800"></div>
+          <div>
+            <div class="text-xl font-bold mono text-lime-300" id="int-rank-short">Lone Wolf</div>
+            <div class="text-[10px] mono uppercase text-slate-400">Current Rank</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button id="btn-int-return" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-slate-950 font-extrabold text-sm shadow-[0_0_25px_rgba(16,185,129,0.35)] transition">
+            Close &amp; Return to Studying (+10 XP)
+          </button>
+          <button id="btn-int-wait" class="w-full py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-400 hover:text-white text-xs transition">
+            Emergency Unlock (Hold 5s)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-APP ANDROID PERMISSION DIALOG ==================== -->
+  <div id="perm-modal" class="fixed inset-0 z-[125] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="max-w-sm w-full glass rounded-3xl p-6 space-y-5 border-emerald-400/40">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-[10px] mono uppercase text-lime-300">SKD Focus Guard Permission</div>
+          <h3 id="perm-title" class="text-base font-bold text-white">Display Over Other Apps</h3>
+        </div>
+      </div>
+      <p id="perm-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-[11px] text-amber-200 leading-relaxed">
+        Preview mode note: granting here activates the full interactive lock-screen simulation inside SKD App. Real system-wide Android blocking requires a native APK wrapper.
+      </div>
+      <div class="flex gap-2.5">
+        <button id="btn-perm-deny" class="flex-1 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800 transition">Deny</button>
+        <button id="btn-perm-allow" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 text-xs font-extrabold hover:from-emerald-400 hover:to-lime-300 transition">Allow Permission</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ELIGIBILITY QUALIFIER GATE ==================== -->
+  <div id="gate-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#030706]/96 backdrop-blur-xl overflow-y-auto">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 sm:p-9 space-y-6 border-emerald-400/35 my-auto relative overflow-hidden">
+      <div class="absolute -right-24 -top-24 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-24 -bottom-24 w-64 h-64 rounded-full bg-lime-400/10 blur-3xl pointer-events-none"></div>
+
+      <div id="gate-intro" class="space-y-5 relative">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-lime-400 flex items-center justify-center shadow-[0_0_28px_rgba(16,185,129,0.4)] shrink-0">
+            <span class="font-black text-slate-950 text-lg tracking-tighter">SKD</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-2xl font-extrabold tracking-wide glow-text">SKD APP</h1>
+              <span class="px-2 py-0.5 rounded-full text-[10px] mono bg-emerald-500/15 text-lime-300 border border-emerald-400/30">CLASS 10 + JEE</span>
+            </div>
+            <p class="text-xs text-emerald-100/65">Focus Shield • 108 Study Songs • Adaptive Prep OS</p>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+            Lock In. Kill Distractions.<br />
+            <span class="glow-text">Earn Your SKD Rank.</span>
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Pass a quick <strong class="text-white">6-question CBSE Eligibility Exam</strong> (Maths, Science &amp; SST) with <strong class="text-lime-300">50%+ (3/6)</strong> to unlock the SKD App Locker Guard, <strong class="text-emerald-300">108+ Focus Songs</strong>, JEE Infinite Ladder Lab, and 10-Year Chapter Weightage.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="rounded-2xl bg-black/45 border border-emerald-500/20 p-3">
+            <div class="text-lg font-bold text-lime-300 mono">108+</div>
+            <div class="text-[11px] text-slate-400">Study Songs</div>
+          </div>
+          <div class="rounded-2xl bg-black/45 border border-emerald-500/20 p-3">
+            <div class="text-lg font-bold text-emerald-300 mono">Guard</div>
+            <div class="text-[11px] text-slate-400">App Lock UI</div>
+          </div>
+          <div class="rounded-2xl bg-black/45 border border-emerald-500/20 p-3">
+            <div class="text-lg font-bold text-teal-300 mono">10 Tiers</div>
+            <div class="text-[11px] text-slate-400">Gen Z Ranks</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <input id="gate-name-input" type="text" placeholder="Enter your name (e.g., Rohan, Ananya)" class="flex-1 px-4 py-3 rounded-xl bg-black/60 border border-emerald-500/30 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+          <button id="btn-start-gate" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 hover:from-emerald-400 hover:to-lime-300 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(16,185,129,0.3)] transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            Take Qualifier Test
+          </button>
+        </div>
+      </div>
+
+      <div id="gate-quiz" class="hidden space-y-5 relative">
+        <div class="flex items-center justify-between border-b border-emerald-950 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="gate-q-num" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-lime-300 text-xs mono font-bold">Q1/6</span>
+            <span id="gate-q-subj" class="px-2.5 py-1 rounded-lg bg-teal-500/15 border border-teal-400/30 text-teal-200 text-xs font-medium">Maths</span>
+          </div>
+          <span id="gate-q-score" class="mono text-xs text-emerald-300">Correct: 0</span>
+        </div>
+        <h3 id="gate-q-text" class="text-lg sm:text-xl font-semibold text-white leading-snug"></h3>
+        <div id="gate-q-opts" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+
+      <div id="gate-result" class="hidden space-y-5 text-center relative"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-40 border-b border-emerald-500/15 bg-[#040807]/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" id="nav-brand">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-lime-400 flex items-center justify-center shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+          <span class="font-black text-slate-950 text-xs tracking-tighter">SKD</span>
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-extrabold tracking-wider text-base glow-text">SKD APP</div>
+          <div class="text-[10px] mono text-emerald-300/70">FOCUS &amp; JEE OS</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1" id="main-nav">
+        <button data-tab="hub" class="nav-btn active flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="shield" class="w-4 h-4"></i><span>Focus &amp; Guard</span>
+        </button>
+        <button data-tab="music" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="music-2" class="w-4 h-4"></i><span>108 Songs</span>
+        </button>
+        <button data-tab="board" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="swords" class="w-4 h-4"></i><span>Board</span>
+        </button>
+        <button data-tab="jee" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="flame" class="w-4 h-4"></i><span>JEE</span>
+        </button>
+        <button data-tab="weightage" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Weightage</span>
+        </button>
+        <button data-tab="vault" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="book-open" class="w-4 h-4"></i><span>Vault</span>
+        </button>
+        <button data-tab="ranks" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-transparent text-xs font-medium text-slate-300 hover:text-lime-200 whitespace-nowrap">
+          <i data-lucide="trophy" class="w-4 h-4"></i><span>Ranks</span>
+        </button>
+      </nav>
+
+      <div class="hidden lg:flex items-center gap-2 shrink-0">
+        <div class="px-3 py-1.5 rounded-xl bg-black/60 border border-emerald-500/25 flex items-center gap-2 text-xs">
+          <span id="hdr-rank-emoji">🐺</span>
+          <span id="hdr-rank-name" class="font-semibold text-white">Lone Wolf</span>
+          <span id="hdr-xp" class="mono text-lime-300 font-bold">0 XP</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24 space-y-6">
+
+    <!-- ==================== TAB 1: FOCUS & GUARD ==================== -->
+    <section id="tab-hub" class="tab-panel fade-in space-y-6">
+      <!-- Top Telemetry Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[10px] mono uppercase text-emerald-300/70">SKD Scholar</div>
+          <div class="text-base sm:text-lg font-bold text-white mt-0.5 truncate" id="dash-student-name">Scholar</div>
+          <div class="text-xs text-lime-300 mt-0.5" id="dash-rank-label">🐺 Lone Wolf • 20%</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[10px] mono uppercase text-emerald-300/70">XP &amp; Streak</div>
+          <div class="text-xl font-bold text-lime-300 mono mt-0.5" id="dash-xp">0 XP</div>
+          <div class="text-xs text-emerald-300 mt-0.5" id="dash-streak">🔥 0 Streak</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[10px] mono uppercase text-emerald-300/70">Board Readiness</div>
+          <div class="text-xl font-bold text-teal-300 mono mt-0.5" id="dash-readiness">0%</div>
+          <div class="text-xs text-slate-400 mt-0.5" id="dash-mistakes-count">0 Mistakes</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="text-[10px] mono uppercase text-emerald-300/70">Focus Guard</div>
+          <div class="text-xl font-bold text-rose-300 mono mt-0.5" id="dash-blocked-total">0 Blocked</div>
+          <div class="text-xs text-slate-400 mt-0.5" id="dash-perm-summary">0/4 Permissions On</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Pomodoro / Stopwatch + Now Playing Mini Bar -->
+        <div class="lg:col-span-6 glass rounded-3xl p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="timer" class="w-5 h-5 text-lime-300"></i> Deep Focus Timer
+              </h2>
+              <p class="text-xs text-slate-400">Starting automatically arms SKD Focus Guard.</p>
+            </div>
+            <div class="flex rounded-xl bg-black/70 border border-emerald-500/20 p-1 text-xs">
+              <button data-tmode="pomodoro" class="tmode-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 text-lime-200 font-medium">Pomodoro</button>
+              <button data-tmode="stopwatch" class="tmode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Stopwatch</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center py-3 space-y-4">
+            <div class="w-56 h-56 rounded-full flex flex-col items-center justify-center border-4 border-emerald-500/30 bg-black/60 pulse-ring">
+              <div class="text-[10px] mono uppercase tracking-widest text-lime-300 mb-1" id="timer-phase">FOCUS SPRINT</div>
+              <div class="text-5xl font-black mono text-white tracking-tight" id="timer-display">25:00</div>
+              <div class="text-[11px] text-emerald-200/70 mt-2">+50 XP per sprint</div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2" id="pomo-presets">
+              <button data-mins="15" class="pomo-preset px-3 py-1 rounded-lg bg-black/60 border border-emerald-500/20 text-xs text-slate-300 hover:border-lime-400">15m</button>
+              <button data-mins="25" class="pomo-preset px-3 py-1 rounded-lg bg-emerald-500/20 border border-lime-400/50 text-xs text-lime-200 font-semibold">25m</button>
+              <button data-mins="45" class="pomo-preset px-3 py-1 rounded-lg bg-black/60 border border-emerald-500/20 text-xs text-slate-300 hover:border-lime-400">45m</button>
+              <button data-mins="60" class="pomo-preset px-3 py-1 rounded-lg bg-black/60 border border-emerald-500/20 text-xs text-slate-300 hover:border-lime-400">60m</button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button id="btn-timer-start" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-extrabold text-sm flex items-center gap-2 hover:from-emerald-400 hover:to-lime-300 transition">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i> <span id="timer-start-label">Start Focus</span>
+              </button>
+              <button id="btn-timer-reset" class="px-4 py-2.5 rounded-xl bg-black/60 border border-slate-700 text-slate-200 text-sm hover:border-emerald-400/50 transition">Reset</button>
+            </div>
+          </div>
+
+          <!-- Compact Now-Playing Bar linked to 108 Songs Library -->
+          <div class="rounded-2xl bg-black/65 border border-emerald-500/25 p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[10px] mono uppercase text-lime-300">Now Playing (108-Track Engine)</div>
+              <div id="mini-track-name" class="text-sm font-bold text-white truncate">Monsoon Glass Rain #01</div>
+              <div id="mini-track-cat" class="text-[11px] text-slate-400 truncate">Lo-Fi Rain &amp; Nature</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="mini-prev" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 flex items-center justify-center text-slate-200"><i data-lucide="skip-back" class="w-3.5 h-3.5"></i></button>
+              <button id="mini-play" class="w-9 h-9 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center hover:bg-lime-400 transition"><i data-lucide="play" class="w-4 h-4 fill-current" id="mini-play-icon"></i></button>
+              <button id="mini-next" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 flex items-center justify-center text-slate-200"><i data-lucide="skip-forward" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Permissions Control Center + Real-Time Lock Guard Apps -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-5 h-5 text-lime-300"></i>
+                  SKD Guard Permissions
+                </h3>
+                <p class="text-xs text-slate-400">Grant permissions so SKD can trigger its STOP focus screen.</p>
+              </div>
+              <button id="btn-shield-toggle" class="px-3.5 py-1.5 rounded-full text-[11px] mono font-bold bg-rose-500/15 border border-rose-400/35 text-rose-200 transition">
+                GUARD OFF
+              </button>
+            </div>
+
+            <div id="permissions-list" class="space-y-2"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4 text-rose-400"></i>
+                Locked Apps (Tap Any to Test STOP Screen)
+              </h3>
+            </div>
+            <div id="locker-apps-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- YouTube Study-Only Filter -->
+          <div class="glass rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="youtube" class="w-4 h-4 text-emerald-400"></i>
+                YouTube Study-Only Launcher
+              </h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">NO SHORTS</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="yt-study-query" type="text" placeholder="Search CBSE / JEE lecture only..." class="flex-1 px-3 py-2 rounded-xl bg-black/70 border border-emerald-500/25 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400" />
+              <button id="btn-yt-search" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-200 text-xs font-semibold">Check</button>
+            </div>
+            <div id="yt-status-msg" class="text-[11px] text-slate-400">Reels, gaming, movies &amp; vlogs are blocked here.</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="yt-curated-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 108+ FOCUS SONGS LIBRARY ==================== -->
+    <section id="tab-music" class="tab-panel hidden fade-in space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-emerald-950 pb-4">
+          <div>
+            <div class="text-[11px] mono uppercase tracking-widest text-lime-300 mb-1">Zero-Internet Web Audio Synthesizer</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">108+ Study Songs &amp; Soundscapes</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Unique procedurally synthesized tracks across 9 focus moods—search, filter, shuffle, and play live while studying.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="music-search" type="text" placeholder="Search 108 tracks..." class="px-3.5 py-2 rounded-xl bg-black/70 border border-emerald-500/25 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-lime-400 w-48" />
+            <button id="btn-music-shuffle" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-200 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-500/30 transition">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Shuffle Play
+            </button>
+          </div>
+        </div>
+
+        <!-- Master Volume & Controls -->
+        <div class="rounded-2xl bg-black/65 border border-emerald-500/25 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="lib-play-btn" class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-400 to-lime-400 text-slate-950 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.35)] shrink-0">
+              <i data-lucide="play" class="w-5 h-5 fill-current" id="lib-play-icon"></i>
+            </button>
+            <div class="min-w-0">
+              <div id="lib-now-title" class="text-sm sm:text-base font-bold text-white truncate">Monsoon Glass Rain #01</div>
+              <div id="lib-now-meta" class="text-xs text-emerald-300/80 truncate">Lo-Fi Rain &amp; Nature • Ready</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-60">
+            <i data-lucide="volume-2" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+            <input id="music-volume" type="range" min="0" max="100" value="45" class="w-full accent-lime-400 cursor-pointer" />
+            <span id="music-vol-label" class="mono text-xs text-slate-300 w-9 text-right">45%</span>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="music-cat-chips" class="flex flex-wrap gap-2"></div>
+
+        <!-- Tracks Grid -->
+        <div id="music-tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BOARD BATTLE ARENA ==================== -->
+    <section id="tab-board" class="tab-panel hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-950 pb-4">
+            <div>
+              <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="swords" class="w-5 h-5 text-lime-300"></i> CBSE Class 10 Adaptive Arena
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Non-repetitive rotation across Maths, Science &amp; SST.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="board-subj-filter" class="px-3 py-1.5 rounded-xl bg-black/80 border border-emerald-500/25 text-xs text-slate-200 focus:outline-none">
+                <option value="all">All Subjects</option>
+                <option value="Maths">Maths</option>
+                <option value="Science">Science</option>
+                <option value="SST">Social Science</option>
+              </select>
+              <button id="btn-board-next" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-200 text-xs font-medium">Next Q</button>
+            </div>
+          </div>
+          <div id="board-quiz-body" class="space-y-4"></div>
+        </div>
+        <div class="lg:col-span-4 glass rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400"></i> Mistake Tracker
+            </h3>
+            <span id="mistake-badge" class="mono text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">0</span>
+          </div>
+          <div id="mistake-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1 text-xs">
+            <div class="text-slate-500 italic">No mistakes yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: JEE LEVEL PCM ==================== -->
+    <section id="tab-jee" class="tab-panel hidden fade-in space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-950 pb-4">
+          <div>
+            <div class="text-[11px] mono uppercase tracking-widest text-amber-300 mb-1">+4 / -1 Foundation Track</div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="flame" class="w-6 h-6 text-amber-400"></i> JEE Level PCM Lab
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Infinite Resistor Ladders, Vieta roots, telescoping series, limiting reagent &amp; lens combinations.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-jeef="all" class="jee-filter px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-medium">All PCM</button>
+            <button data-jeef="Physics" class="jee-filter px-3 py-1.5 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs">Physics</button>
+            <button data-jeef="Chemistry" class="jee-filter px-3 py-1.5 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs">Chemistry</button>
+            <button data-jeef="Maths" class="jee-filter px-3 py-1.5 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs">Maths</button>
+          </div>
+        </div>
+        <div id="jee-question-area" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 10-YEAR WEIGHTAGE ==================== -->
+    <section id="tab-weightage" class="tab-panel hidden fade-in space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-[11px] mono uppercase tracking-widest text-emerald-300 mb-1">10-Year Historical Trend Estimate</div>
+            <h2 class="text-2xl font-bold text-white">Chapter Weightage &amp; Readiness</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Check off completed chapters to update your live Board Readiness score.</p>
+          </div>
+          <div class="flex gap-2">
+            <button data-wsubj="Maths" class="wsubj-btn px-4 py-2 rounded-xl bg-emerald-500/20 border border-lime-400/45 text-lime-200 text-xs font-semibold">Maths</button>
+            <button data-wsubj="Science" class="wsubj-btn px-4 py-2 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs font-semibold">Science</button>
+            <button data-wsubj="SST" class="wsubj-btn px-4 py-2 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs font-semibold">SST</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6 rounded-2xl bg-black/60 border border-emerald-500/20 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-lime-200" id="weightage-chart-title">Maths — Avg Marks</span>
+              <span class="text-[10px] mono text-slate-400">10Y Trend</span>
+            </div>
+            <div class="relative h-80 w-full"><canvas id="weightageChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-6 space-y-2 max-h-96 overflow-y-auto pr-1" id="weightage-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: FORMULA VAULT ==================== -->
+    <section id="tab-vault" class="tab-panel hidden fade-in space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="book-open" class="w-6 h-6 text-teal-300"></i> Formula &amp; Concept Vault
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Search key equations and balanced reactions. Toggle <strong class="text-lime-300">Test Me</strong> for active recall.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="vault-search" type="text" placeholder="Search formula..." class="px-3.5 py-2 rounded-xl bg-black/70 border border-emerald-500/25 text-xs text-white focus:outline-none w-44" />
+            <button id="btn-vault-testme" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-200 text-xs font-semibold">Test Me: OFF</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5" id="vault-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: GEN Z RANKS ==================== -->
+    <section id="tab-ranks" class="tab-panel hidden fade-in space-y-6">
+      <div class="glass rounded-3xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] mono uppercase tracking-widest text-lime-300 mb-1">Student Peer Distribution</div>
+            <h2 class="text-2xl font-bold text-white">SKD Gen Z Rank Ladder</h2>
+            <p class="text-xs text-slate-400 mt-1">Earn XP from Focus Sprints, Board Battles, JEE problems, and resisting blocked apps.</p>
+          </div>
+          <button id="btn-retake-gate" class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-lime-200 text-xs font-semibold">Retake Qualifier</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 rounded-2xl bg-black/60 border border-emerald-500/20 p-4">
+            <div class="text-xs font-semibold text-lime-200 mb-3">Students in Each Rank (%)</div>
+            <div class="relative h-72 w-full"><canvas id="rankDistChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3" id="ranks-ladder-grid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 108 PROCEDURAL STUDY SONGS & SOUNDSCAPES GENERATOR
+    // =========================================================================
+    const SONG_CATEGORIES = [
+      { name: 'Lo-Fi Rain & Nature', mode: 'noise', baseFreq: 850, titles: ['Monsoon Glass Rain', 'Bamboo Forest Mist', 'Midnight Terrace Drizzle', 'Alpine Stream Flow', 'Cottage Roof Storm', 'Coastal Tide Drift', 'Distant Thunder Study', 'Morning Dew Canopy', 'Pine Wind Whisper', 'Silver Lake Ripples', 'Garden Courtyard Rain', 'Quiet Fog Horizon'] },
+      { name: 'Deep Brown & Focus Noise', mode: 'brown', baseFreq: 280, titles: ['Velvet Brown Focus', 'Airplane Cabin Hum', 'Sub-Bass Silence', 'Deep Reading Cocoon', 'Obsidian Static', 'Zero-Distraction Blanket', 'Tunnel Vision Noise', 'Warm Tape Hiss', 'Analog Study Room', 'Low-Pass Serenity', 'Pure Pink Balance', 'Midnight Engine Drone'] },
+      { name: 'Binaural Brainwave Hz', mode: 'binaural', baseFreq: 190, titles: ['Gamma 40Hz Lock-In', 'Beta 18Hz Exam Alert', 'Alpha 10Hz Deep Flow', 'Alpha 12Hz Rapid Recall', 'Theta 6Hz Creative Math', 'Beta 15Hz Problem Solve', 'Gamma 42Hz JEE Sprint', 'Alpha 9Hz Calm Revision', 'Focus Pulse 14Hz', 'Memory Sync 40Hz', 'Neuro Drift 8Hz', 'Laser Focus 20Hz'] },
+      { name: 'Ambient Piano & Pads', mode: 'chord', baseFreq: 220, titles: ['Emerald Nocturne', 'Glass Keys at 2AM', 'Soft Horizon Pad', 'Paper & Graphite', 'Winter Window Glow', 'Stillness in D Minor', 'Aurora Drift Pad', 'Floating Chalk Dust', 'Calm Echoes', 'Warm Rhodes Haze', 'Dreaming in Formulas', 'Solitude Chord'] },
+      { name: 'Late-Night Study Room', mode: 'chord', baseFreq: 246.9, titles: ['Tokyo Desk Lamp', 'Kyoto Rain Window', 'Lo-Fi Notebook', 'Seoul Midnight Train', 'Subtle Cassette Loop', 'Coffee & Quadratic', '2AM Desk Glow', 'Silent Rooftop', 'Library Corner 4B', 'Warm Lamp Hum', 'Dimly Lit Pages', 'Peaceful Hostel Night'] },
+      { name: 'Cosmic Space & Drone', mode: 'drone', baseFreq: 110, titles: ['Saturn Ring Drift', 'Orbital Silence', 'Nebula Focus Field', 'Deep Void Calm', 'Starlight Telemetry', 'Lunar Horizon', 'Quantum Stillness', 'Andromeda Pad', 'Solar Wind Hush', 'Zero Gravity Study', 'Celestial Pulse', 'Event Horizon Drone'] },
+      { name: 'Cafe & Library Ambience', mode: 'noise', baseFreq: 540, titles: ['Rainy Bookshop', 'Soft Page Turns', 'Whispering Stacks', 'Morning Espresso Hum', 'Fireplace Crackles', 'University Hall Calm', 'Cedar Study Booth', 'Evening Bistro Drift', 'Wooden Desk Ambience', 'Warm Reading Lamp', 'Rainy Tram Interior', 'Distant Clockwork'] },
+      { name: 'Indian Raga & Tanpura', mode: 'tanpura', baseFreq: 146.8, titles: ['Tanpura Sa-Pa Calm', 'Raga Yaman Evening', 'Raga Bhairav Dawn', 'Bansuri Mist Drone', 'Temple Courtyard Hum', 'Vedic Focus Drone', 'Narmada River Flow', 'Kedar Night Stillness', 'Sitar Horizon Pad', 'Himalayan Air Drone', 'Saraswati Morning', 'Dhyana Om Resonance'] },
+      { name: 'Synthwave & Coding Pulse', mode: 'pulse', baseFreq: 164.8, titles: ['Emerald Grid Run', 'Neon Circuit Study', 'Cyber Desk 2099', 'Vector Flow State', 'Laser Math Sprint', 'Clean Code Pulse', 'Terminal Midnight', 'Lime Horizon Drive', 'Algorithm Drift', 'Focus Engine v3', 'Matrix Rain Beat', 'Hyperdrive Revision'] }
+    ];
+
+    const STUDY_SONGS = [];
+    let sid = 1;
+    SONG_CATEGORIES.forEach((cat, ci) => {
+      cat.titles.forEach((t, ti) => {
+        STUDY_SONGS.push({
+          id: sid++,
+          title: `${t} #${String(ti + 1).padStart(2, '0')}`,
+          category: cat.name,
+          mode: cat.mode,
+          freq: Math.round((cat.baseFreq + ti * 11 + ci * 5) * 10) / 10,
+          beat: cat.mode === 'binaural' ? [40, 18, 10, 12, 6, 15, 42, 9, 14, 40, 8, 20][ti] : 4 + (ti % 5),
+          duration: `${3 + (ti % 5)}:${String((ti * 17) % 60).padStart(2, '0')} loop`
+        });
+      });
+    });
+
+    // =========================================================================
+    // 2. CORE DATA (PERMISSIONS, APPS, RANKS, QUIZZES, WEIGHTAGE, VAULT)
+    // =========================================================================
+    const PERMISSIONS = [
+      { id: 'usage', title: 'Usage Access', desc: 'Detects when distracting apps like YouTube, Instagram, or games open during focus sessions.', granted: false },
+      { id: 'overlay', title: 'Display Over Other Apps', desc: 'Allows SKD App to show the full-screen "STOP! Focus Mode On" shield immediately.', granted: false },
+      { id: 'accessibility', title: 'Accessibility Study Guard', desc: 'Blocks YouTube Shorts, Instagram Reels, and addictive infinite-scroll feeds automatically.', granted: false },
+      { id: 'notif', title: 'Focus Notification Shield', desc: 'Mutes distracting pings and alerts while your Pomodoro sprint timer is active.', granted: false }
+    ];
+
+    const DISTRACTION_APPS = [
+      { id: 'yt', name: 'YouTube', icon: 'youtube', locked: true },
+      { id: 'insta', name: 'Instagram', icon: 'instagram', locked: true },
+      { id: 'bgmi', name: 'BGMI / Games', icon: 'gamepad-2', locked: true },
+      { id: 'shorts', name: 'Shorts / Reels', icon: 'film', locked: true },
+      { id: 'snap', name: 'Snapchat', icon: 'message-circle', locked: true },
+      { id: 'netflix', name: 'Netflix / OTT', icon: 'tv', locked: false }
+    ];
+
+    const YT_CURATED = [
+      { title: 'CBSE Class 10 Trigonometry One-Shot', topic: 'CBSE Class 10 Trigonometry lecture' },
+      { title: 'Infinite Resistor Ladder (JEE Foundation)', topic: 'Infinite resistor ladder class 10 JEE physics' },
+      { title: 'Carbon & Its Compounds Complete Revision', topic: 'CBSE Class 10 Carbon and its Compounds lecture' },
+      { title: 'Nationalism in India Full Revision', topic: 'CBSE Class 10 Nationalism in India explanation' }
+    ];
+
+    const GENZ_RANKS = [
+      { id: 'locked-in', name: 'Locked-In Legend', emoji: '👑', pct: 1, minXp: 900, color: '#a3e635', desc: 'Top 1% unstoppable study machine.' },
+      { id: 'academic-weapon', name: 'Academic Weapon', emoji: '⚡', pct: 5, minXp: 650, color: '#34d399', desc: 'Crushes both Board & JEE numericals.' },
+      { id: 'apex-topper', name: 'Apex Topper', emoji: '🚀', pct: 8, minXp: 460, color: '#2dd4bf', desc: 'Consistent 90%+ killer accuracy.' },
+      { id: 'quiet-grinder', name: 'Quiet Grinder', emoji: '🎧', pct: 14, minXp: 320, color: '#10b981', desc: 'Zero flexing, pure daily focus hours.' },
+      { id: 'lone-wolf', name: 'Lone Wolf', emoji: '🐺', pct: 20, minXp: 200, color: '#38bdf8', desc: 'Self-driven solo scholar above the noise.' },
+      { id: 'formula-sniper', name: 'Formula Sniper', emoji: '🎯', pct: 15, minXp: 120, color: '#818cf8', desc: 'Fastest trigger on Maths & Physics formulas.' },
+      { id: 'night-owl', name: 'Night Owl Scholar', emoji: '🦉', pct: 13, minXp: 70, color: '#c084fc', desc: 'Locks in hard when the world sleeps.' },
+      { id: 'comeback-arc', name: 'Comeback Arc', emoji: '🔥', pct: 12, minXp: 35, color: '#fb7185', desc: 'Rising fast after past slumps.' },
+      { id: 'last-week', name: 'Clutch Warrior', emoji: '⏳', pct: 8, minXp: 15, color: '#fbbf24', desc: 'High-weightage last-minute hero.' },
+      { id: 'escapee', name: 'Brainrot Escapee', emoji: '🛡️', pct: 4, minXp: 0, color: '#94a3b8', desc: 'Just broke free from endless scrolling.' }
+    ];
+
+    const GATE_QUESTIONS = [
+      { subj: 'Maths', text: 'If one zero of x² + 3x + k is 2, find k:', opts: ['-10', '10', '5', '-5'], ans: 0 },
+      { subj: 'Science', text: 'Which gas is released when dilute HCl reacts with Zinc?', opts: ['Oxygen', 'Hydrogen', 'Nitrogen', 'CO₂'], ans: 1 },
+      { subj: 'Science', text: 'The SI unit of electrical resistivity is:', opts: ['Ohm', 'Ohm-meter (Ω·m)', 'Volt/m', 'Ampere'], ans: 1 },
+      { subj: 'SST', text: 'Who founded "Young Italy"?', opts: ['Bismarck', 'Giuseppe Mazzini', 'Metternich', 'Napoleon'], ans: 1 },
+      { subj: 'Maths', text: 'For what acute angle θ is sin θ = cos θ?', opts: ['30°', '45°', '60°', '90°'], ans: 1 },
+      { subj: 'Science', text: 'Which brain part maintains posture and balance?', opts: ['Cerebrum', 'Cerebellum', 'Medulla', 'Pons'], ans: 1 }
+    ];
+
+    const BOARD_BANK = [
+      { id: 'b1', subj: 'Maths', ch: 'Real Numbers', q: 'The HCF of 96 and 404 is:', opts: ['2', '4', '8', '16'], ans: 1, exp: '96 = 2⁵×3, 404 = 2²×101 → HCF = 2² = 4.' },
+      { id: 'b2', subj: 'Maths', ch: 'Quadratic Equations', q: 'For equal real roots of ax² + bx + c = 0, discriminant D equals:', opts: ['> 0', '< 0', '0', '1'], ans: 2, exp: 'D = b² − 4ac = 0 yields equal real roots.' },
+      { id: 'b3', subj: 'Maths', ch: 'Trigonometry', q: 'Value of 2 tan²45° + cos²30° − sin²60° is:', opts: ['1', '2', '3', '0'], ans: 1, exp: 'cos²30° cancels sin²60°; 2(1)² = 2.' },
+      { id: 'b4', subj: 'Maths', ch: 'Arithmetic Progressions', q: 'The 10th term of AP: 2, 7, 12, ... is:', opts: ['42', '45', '47', '52'], ans: 2, exp: 'a₁₀ = 2 + 9(5) = 47.' },
+      { id: 'b5', subj: 'Science', ch: 'Electricity', q: 'Two 6 Ω resistors in parallel have equivalent resistance:', opts: ['12 Ω', '6 Ω', '3 Ω', '1.5 Ω'], ans: 2, exp: '1/R = 1/6 + 1/6 ⇒ R = 3 Ω.' },
+      { id: 'b6', subj: 'Science', ch: 'Light', q: 'A concave mirror gives a virtual, erect, magnified image when object is placed:', opts: ['At C', 'At F', 'Between P and F', 'Beyond C'], ans: 2, exp: 'Between pole P and focus F creates a virtual enlarged image.' },
+      { id: 'b7', subj: 'Science', ch: 'Life Processes', q: 'Which blood vessel brings oxygenated blood from lungs to heart?', opts: ['Pulmonary artery', 'Pulmonary vein', 'Vena cava', 'Aorta'], ans: 1, exp: 'Pulmonary vein delivers oxygen-rich blood to left atrium.' },
+      { id: 'b8', subj: 'Science', ch: 'Carbon Compounds', q: 'Functional group in Propanone (CH₃COCH₃) is:', opts: ['Alcohol', 'Aldehyde', 'Ketone', 'Acid'], ans: 2, exp: 'Suffix -one indicates ketone (>C=O).' },
+      { id: 'b9', subj: 'SST', ch: 'Nationalism in India', q: 'Civil Disobedience Movement began with the Dandi March in:', opts: ['1920', '1922', '1930', '1942'], ans: 2, exp: 'March–April 1930 Sabarmati to Dandi.' },
+      { id: 'b10', subj: 'SST', ch: 'Resources', q: 'Black (Regur) soil is best suited for growing:', opts: ['Rice', 'Cotton', 'Jute', 'Tea'], ans: 1, exp: 'High moisture retention suits cotton.' },
+      { id: 'b11', subj: 'SST', ch: 'Power Sharing', q: 'Sharing power across legislature, executive & judiciary is:', opts: ['Vertical', 'Horizontal', 'Community', 'Coalition'], ans: 1, exp: 'Horizontal checks and balances.' },
+      { id: 'b12', subj: 'Science', ch: 'Heredity', q: 'Mendel’s monohybrid cross Tt × Tt gives phenotypic ratio:', opts: ['1:1', '3:1', '1:2:1', '9:3:3:1'], ans: 1, exp: '3 Tall : 1 Dwarf.' }
+    ];
+
+    const JEE_BANK = [
+      { id: 'j1', subj: 'Physics', topic: 'Infinite Ladder Network', q: 'Infinite ladder with series R = 1 Ω and vertical shunt R = 1 Ω repeating forever. Find R_eq:', opts: ['(1 + √5)/2 Ω', '1 + √3 Ω', '2 Ω', '(√5 − 1)/2 Ω'], ans: 0, sol: 'R_eq = 1 + (1·R_eq)/(1 + R_eq) ⇒ R_eq² − R_eq − 1 = 0 ⇒ R_eq = (1 + √5)/2 ≈ 1.618 Ω.' },
+      { id: 'j2', subj: 'Physics', topic: 'Infinite Ladder Variant', q: 'Infinite ladder with series 2 Ω and vertical shunt 4 Ω at every node. Find R_eq:', opts: ['2 Ω', '4 Ω', '1 + √5 Ω', '1 + √3 Ω'], ans: 2, sol: 'R_eq = 2 + 4R_eq/(4 + R_eq) ⇒ R_eq² − 2R_eq − 4 = 0 ⇒ R_eq = 1 + √5 Ω.' },
+      { id: 'j3', subj: 'Physics', topic: 'Lens Combination', q: 'Convex lens (+20 cm) + concave lens (−40 cm) in contact. Net power:', opts: ['+2.5 D', '+5.0 D', '−2.5 D', '+7.5 D'], ans: 0, sol: 'P = 100/20 + 100/(−40) = 5 − 2.5 = +2.5 D.' },
+      { id: 'j4', subj: 'Maths', topic: 'Vieta Roots', q: 'If α, β are roots of x² − 5x + 6 = 0, find α³ + β³:', opts: ['35', '45', '55', '65'], ans: 0, sol: '(α+β)³ − 3αβ(α+β) = 125 − 90 = 35.' },
+      { id: 'j5', subj: 'Maths', topic: 'Telescoping Series', q: '1/(1×2) + 1/(2×3) + ... + 1/(99×100) =', opts: ['99/100', '100/99', '1/100', '49/50'], ans: 0, sol: 'Partial fractions cancel middle terms → 1 − 1/100 = 99/100.' },
+      { id: 'j6', subj: 'Maths', topic: 'AM–GM Trig Min', q: 'Minimum value of 9 tan²θ + 4 cot²θ for acute θ:', opts: ['6', '12', '13', '18'], ans: 1, sol: 'By AM–GM: ≥ 2√(9×4) = 12.' },
+      { id: 'j7', subj: 'Chemistry', topic: 'Limiting Reagent', q: 'Mass of H₂O formed from 4 g H₂ + 16 g O₂ (2H₂ + O₂ → 2H₂O):', opts: ['18 g', '36 g', '20 g', '9 g'], ans: 0, sol: 'O₂ (0.5 mol) is limiting → 1 mol H₂O = 18 g.' },
+      { id: 'j8', subj: 'Chemistry', topic: 'Gas Volume at STP', q: 'CO₂ volume at STP from decomposing 25 g CaCO₃ (M = 100):', opts: ['5.6 L', '11.2 L', '22.4 L', '2.8 L'], ans: 0, sol: '0.25 mol CaCO₃ → 0.25 mol CO₂ = 5.6 L.' }
+    ];
+
+    const WEIGHTAGE_DATA = {
+      Maths: [
+        { ch: 'Intro & App. of Trigonometry', marks: 12, trend: 'High' },
+        { ch: 'Statistics & Probability', marks: 11, trend: 'High' },
+        { ch: 'Triangles', marks: 8, trend: 'High' },
+        { ch: 'Quadratic Equations', marks: 7, trend: 'High' },
+        { ch: 'Surface Areas & Volumes', marks: 6, trend: 'Medium' },
+        { ch: 'Coordinate Geometry', marks: 6, trend: 'Medium' },
+        { ch: 'Real Numbers', marks: 6, trend: 'Medium' },
+        { ch: 'Linear Equations', marks: 6, trend: 'Medium' },
+        { ch: 'Arithmetic Progressions', marks: 6, trend: 'Medium' },
+        { ch: 'Circles', marks: 6, trend: 'Medium' },
+        { ch: 'Polynomials', marks: 4, trend: 'Low' },
+        { ch: 'Areas Related to Circles', marks: 2, trend: 'Low' }
+      ],
+      Science: [
+        { ch: 'Life Processes', marks: 9, trend: 'High' },
+        { ch: 'Light Reflection & Refraction', marks: 8, trend: 'High' },
+        { ch: 'Electricity', marks: 7, trend: 'High' },
+        { ch: 'Carbon & Its Compounds', marks: 7, trend: 'High' },
+        { ch: 'Metals & Non-Metals', marks: 7, trend: 'High' },
+        { ch: 'Magnetic Effects of Current', marks: 6, trend: 'Medium' },
+        { ch: 'Chemical Reactions', marks: 6, trend: 'Medium' },
+        { ch: 'Acids, Bases & Salts', marks: 6, trend: 'Medium' },
+        { ch: 'Reproduction', marks: 6, trend: 'Medium' },
+        { ch: 'Heredity', marks: 5, trend: 'Medium' },
+        { ch: 'Control & Coordination', marks: 4, trend: 'Low' },
+        { ch: 'Human Eye', marks: 4, trend: 'Low' },
+        { ch: 'Our Environment', marks: 3, trend: 'Low' }
+      ],
+      SST: [
+        { ch: 'Nationalism in India', marks: 8, trend: 'High' },
+        { ch: 'Manufacturing & Minerals', marks: 8, trend: 'High' },
+        { ch: 'Political Parties & Outcomes', marks: 8, trend: 'High' },
+        { ch: 'Power Sharing & Federalism', marks: 8, trend: 'High' },
+        { ch: 'Nationalism in Europe', marks: 7, trend: 'High' },
+        { ch: 'Resources & Agriculture', marks: 7, trend: 'Medium' },
+        { ch: 'Money & Credit', marks: 6, trend: 'Medium' },
+        { ch: 'Sectors of Economy', marks: 6, trend: 'Medium' },
+        { ch: 'Map Work (History + Geo)', marks: 5, trend: 'High' },
+        { ch: 'Print Culture', marks: 5, trend: 'Medium' },
+        { ch: 'Globalization', marks: 5, trend: 'Medium' },
+        { ch: 'Gender, Religion & Caste', marks: 4, trend: 'Low' },
+        { ch: 'Water & Forest Resources', marks: 4, trend: 'Low' }
+      ]
+    };
+
+    const VAULT_ITEMS = [
+      { subj: 'Physics', title: 'Infinite Resistor Ladder (R, R)', expr: 'R_eq = R(1 + √5) / 2 ≈ 1.618 R' },
+      { subj: 'Maths', title: 'Quadratic Formula', expr: 'x = (−b ± √(b² − 4ac)) / 2a' },
+      { subj: 'Maths', title: 'AP Sum of n Terms', expr: 'Sₙ = (n/2)[2a + (n−1)d]' },
+      { subj: 'Physics', title: 'Mirror Formula & Mag.', expr: '1/v + 1/u = 1/f  |  m = −v/u' },
+      { subj: 'Physics', title: 'Lens Power & Formula', expr: '1/v − 1/u = 1/f  |  P = 1/f(m)' },
+      { subj: 'Physics', title: 'Joule Heating Law', expr: 'H = I²Rt = VIt = (V²/R)t' },
+      { subj: 'Chemistry', title: 'Limestone Decomposition', expr: 'CaCO₃ —Δ→ CaO + CO₂' },
+      { subj: 'Chemistry', title: 'Thermite Reaction', expr: 'Fe₂O₃ + 2Al → 2Fe + Al₂O₃ + Heat' },
+      { subj: 'SST', title: 'Poona Pact', expr: 'September 1932 (Gandhi & Ambedkar)' }
+    ];
+
+    // =========================================================================
+    // 3. STATE & HELPERS
+    // =========================================================================
+    const state = {
+      studentName: 'Scholar',
+      xp: 0, streak: 0, blockedTotal: 0,
+      gateIdx: 0, gateScore: 0,
+      seenBoardIds: [], currentBoardQ: null, mistakes: [],
+      checkedChapters: {}, weightageSubj: 'Maths',
+      jeeFilter: 'all', jeeIdx: 0, vaultTestMe: false,
+      shieldActive: false,
+      timerMode: 'pomodoro', pomoMins: 25, timerSecs: 25 * 60, timerRunning: false, timerInterval: null,
+      musicPlaying: false, currentSongIdx: 0, musicCat: 'All', musicSearch: '', musicVol: 0.45
+    };
+
+    try {
+      const s = JSON.parse(localStorage.getItem('skd_app_v1') || 'null');
+      if (s) Object.assign(state, s, { timerRunning: false, timerInterval: null, musicPlaying: false });
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem('skd_app_v1', JSON.stringify({ ...state, timerInterval: null, musicPlaying: false })); } catch (e) {}
+    }
+
+    const charts = {};
+    function destroyChart(k) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+    function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function refreshIcons() { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+    function getCurrentRank() { return GENZ_RANKS.find(r => state.xp >= r.minXp) || GENZ_RANKS[GENZ_RANKS.length - 1]; }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+    }
+
+    function calcReadiness() {
+      const all = [...WEIGHTAGE_DATA.Maths, ...WEIGHTAGE_DATA.Science, ...WEIGHTAGE_DATA.SST];
+      const tot = all.reduce((a, b) => a + b.marks, 0);
+      const done = all.reduce((a, b) => a + (state.checkedChapters[b.ch] ? b.marks : 0), 0);
+      return Math.min(100, Math.round((done / tot) * 100));
+    }
+
+    function updateDash() {
+      const r = getCurrentRank();
+      document.getElementById('hdr-rank-emoji').textContent = r.emoji;
+      document.getElementById('hdr-rank-name').textContent = r.name;
+      document.getElementById('hdr-xp').textContent = `${state.xp} XP`;
+      document.getElementById('dash-student-name').textContent = state.studentName;
+      document.getElementById('dash-rank-label').textContent = `${r.emoji} ${r.name} • ${r.pct}%`;
+      document.getElementById('dash-xp').textContent = `${state.xp} XP`;
+      document.getElementById('dash-streak').textContent = `🔥 ${state.streak} Streak`;
+      document.getElementById('dash-readiness').textContent = `${calcReadiness()}%`;
+      document.getElementById('dash-mistakes-count').textContent = `${state.mistakes.length} Mistakes`;
+      document.getElementById('dash-blocked-total').textContent = `${state.blockedTotal} Blocked`;
+      const pCount = PERMISSIONS.filter(p => p.granted).length;
+      document.getElementById('dash-perm-summary').textContent = `${pCount}/4 Permissions On`;
+      saveState();
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO ENGINE FOR 108 UNIQUE TRACKS
+    // =========================================================================
+    let audioCtx = null, masterGain = null, audioNodes = [];
+    function stopSong() {
+      audioNodes.forEach(n => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+      audioNodes = [];
+      state.musicPlaying = false;
+      updateMusicUI();
+    }
+
+    function playSongByIndex(idx) {
+      stopSong();
+      state.currentSongIdx = ((idx % STUDY_SONGS.length) + STUDY_SONGS.length) % STUDY_SONGS.length;
+      const song = STUDY_SONGS[state.currentSongIdx];
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.musicVol * 0.24;
+        masterGain.connect(audioCtx.destination);
+
+        if (song.mode === 'noise' || song.mode === 'brown') {
+          const bufLen = audioCtx.sampleRate * 3;
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const w = Math.random() * 2 - 1;
+            d[i] = song.mode === 'brown' ? (last = (last + 0.02 * w) / 1.02) * 3.0 : w * 0.42;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const filt = audioCtx.createBiquadFilter();
+          filt.type = 'lowpass'; filt.frequency.value = song.freq;
+          src.connect(filt); filt.connect(masterGain); src.start();
+          audioNodes.push(src);
+        } else if (song.mode === 'binaural') {
+          const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+          o1.type = 'sine'; o2.type = 'sine';
+          o1.frequency.value = song.freq; o2.frequency.value = song.freq + song.beat;
+          o1.connect(masterGain); o2.connect(masterGain);
+          o1.start(); o2.start();
+          audioNodes.push(o1, o2);
+        } else if (song.mode === 'tanpura') {
+          [song.freq, song.freq * 1.5, song.freq * 2].forEach((f, k) => {
+            const o = audioCtx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+            const filt = audioCtx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 600;
+            const g = audioCtx.createGain(); g.gain.value = k === 0 ? 0.16 : 0.08;
+            o.connect(filt); filt.connect(g); g.connect(masterGain); o.start();
+            audioNodes.push(o);
+          });
+        } else if (song.mode === 'pulse') {
+          const o = audioCtx.createOscillator(); o.type = 'triangle'; o.frequency.value = song.freq;
+          const lfo = audioCtx.createOscillator(); lfo.frequency.value = 1.5 + (song.beat % 3) * 0.4;
+          const lg = audioCtx.createGain(); lg.gain.value = 0.08;
+          const g = audioCtx.createGain(); g.gain.value = 0.14;
+          lfo.connect(lg); lg.connect(g.gain);
+          o.connect(g); g.connect(masterGain); o.start(); lfo.start();
+          audioNodes.push(o, lfo);
+        } else {
+          // chord / drone
+          const ratios = song.mode === 'drone' ? [1, 1.5] : [1, 1.25, 1.5];
+          ratios.forEach(r => {
+            const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.value = song.freq * r;
+            const g = audioCtx.createGain(); g.gain.value = 0.14 / ratios.length;
+            o.connect(g); g.connect(masterGain); o.start();
+            audioNodes.push(o);
+          });
+        }
+        state.musicPlaying = true;
+      } catch (e) {
+        showToast('Audio playback unavailable.');
+      }
+      updateMusicUI();
+    }
+
+    function updateMusicUI() {
+      const s = STUDY_SONGS[state.currentSongIdx];
+      document.getElementById('mini-track-name').textContent = s.title;
+      document.getElementById('mini-track-cat').textContent = s.category;
+      document.getElementById('lib-now-title').textContent = s.title;
+      document.getElementById('lib-now-meta').textContent = `${s.category} • ${state.musicPlaying ? 'Playing Live' : 'Paused'}`;
+      const ico = state.musicPlaying ? 'pause' : 'play';
+      document.getElementById('mini-play-icon').setAttribute('data-lucide', ico);
+      document.getElementById('lib-play-icon').setAttribute('data-lucide', ico);
+      refreshIcons();
+      renderMusicGrid();
+    }
+
+    function togglePlay() {
+      if (state.musicPlaying) stopSong(); else playSongByIndex(state.currentSongIdx);
+    }
+    document.getElementById('mini-play').addEventListener('click', togglePlay);
+    document.getElementById('lib-play-btn').addEventListener('click', togglePlay);
+    document.getElementById('mini-prev').addEventListener('click', () => playSongByIndex(state.currentSongIdx - 1));
+    document.getElementById('mini-next').addEventListener('click', () => playSongByIndex(state.currentSongIdx + 1));
+    document.getElementById('btn-music-shuffle').addEventListener('click', () => {
+      playSongByIndex(Math.floor(Math.random() * STUDY_SONGS.length));
+      showToast(`Shuffled: ${STUDY_SONGS[state.currentSongIdx].title}`);
+    });
+    document.getElementById('music-volume').addEventListener('input', e => {
+      state.musicVol = Number(e.target.value) / 100;
+      document.getElementById('music-vol-label').textContent = `${e.target.value}%`;
+      if (masterGain) masterGain.gain.value = state.musicVol * 0.24;
+    });
+    document.getElementById('music-search').addEventListener('input', e => {
+      state.musicSearch = e.target.value;
+      renderMusicGrid();
+    });
+
+    function renderMusicCategories() {
+      const cats = ['All', ...SONG_CATEGORIES.map(c => c.name)];
+      const wrap = document.getElementById('music-cat-chips');
+      wrap.innerHTML = cats.map(c => `
+        <button data-mcat="${escapeHtml(c)}" class="px-3 py-1.5 rounded-xl text-[11px] font-medium border transition ${state.musicCat === c ? 'bg-emerald-500/20 border-lime-400 text-lime-200' : 'bg-black/60 border-slate-800 text-slate-400 hover:text-white'}">${escapeHtml(c)}</button>
+      `).join('');
+      wrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.musicCat = b.dataset.mcat;
+        renderMusicCategories();
+        renderMusicGrid();
+      }));
+    }
+
+    function renderMusicGrid() {
+      const q = state.musicSearch.trim().toLowerCase();
+      const activeId = STUDY_SONGS[state.currentSongIdx].id;
+      const list = STUDY_SONGS.filter(s =>
+        (state.musicCat === 'All' || s.category === state.musicCat) &&
+        (!q || s.title.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+      );
+      document.getElementById('music-tracks-grid').innerHTML = list.map(s => {
+        const isOn = s.id === activeId && state.musicPlaying;
+        return `
+          <button data-song-idx="${s.id - 1}" class="text-left rounded-2xl p-3 border transition flex items-center justify-between gap-2 ${isOn ? 'bg-emerald-500/20 border-lime-400/60 shadow-[0_0_16px_rgba(16,185,129,0.2)]' : 'bg-black/55 border-slate-800 hover:border-emerald-500/40'}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(s.title)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHtml(s.category)} • ${s.duration}</div>
+            </div>
+            <span class="mono text-[10px] px-2 py-0.5 rounded-full shrink-0 ${isOn ? 'bg-lime-400 text-slate-950 font-bold' : 'bg-slate-900 text-emerald-300'}">${isOn ? 'LIVE' : 'PLAY'}</span>
+          </button>
+        `;
+      }).join('');
+      document.querySelectorAll('#music-tracks-grid [data-song-idx]').forEach(btn => {
+        btn.addEventListener('click', () => playSongByIndex(Number(btn.dataset.songIdx)));
+      });
+    }
+
+    // =========================================================================
+    // 5. PERMISSIONS & FULL-SCREEN STOP INTERCEPTOR
+    // =========================================================================
+    let pendingPermId = null;
+
+    function renderPermissions() {
+      const wrap = document.getElementById('permissions-list');
+      wrap.innerHTML = PERMISSIONS.map(p => `
+        <div class="rounded-2xl bg-black/55 border ${p.granted ? 'border-emerald-400/40' : 'border-slate-800'} px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white">${escapeHtml(p.title)}</div>
+            <div class="text-[10px] text-slate-400 line-clamp-1">${escapeHtml(p.desc)}</div>
+          </div>
+          <button data-perm-btn="${p.id}" class="px-3 py-1 rounded-lg text-[10px] mono font-bold shrink-0 transition ${p.granted ? 'bg-emerald-500/20 text-lime-300 border border-emerald-400/40' : 'bg-amber-500/15 text-amber-200 border border-amber-400/35 hover:bg-amber-500/25'}">
+            ${p.granted ? 'GRANTED' : 'ALLOW'}
+          </button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-perm-btn]').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = PERMISSIONS.find(x => x.id === b.dataset.permBtn);
+          if (p.granted) {
+            p.granted = false;
+            renderPermissions();
+            updateDash();
+            showToast(`${p.title} turned off.`);
+          } else {
+            pendingPermId = p.id;
+            document.getElementById('perm-title').textContent = p.title;
+            document.getElementById('perm-desc').textContent = p.desc;
+            document.getElementById('perm-modal').classList.remove('hidden');
+            document.getElementById('perm-modal').classList.add('flex');
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-perm-allow').addEventListener('click', () => {
+      const p = PERMISSIONS.find(x => x.id === pendingPermId);
+      if (p) p.granted = true;
+      document.getElementById('perm-modal').classList.add('hidden');
+      document.getElementById('perm-modal').classList.remove('flex');
+      renderPermissions();
+      updateDash();
+      showToast(`Permission granted: ${p.title}`);
+    });
+    document.getElementById('btn-perm-deny').addEventListener('click', () => {
+      document.getElementById('perm-modal').classList.add('hidden');
+      document.getElementById('perm-modal').classList.remove('flex');
+    });
+
+    function triggerInterceptor(appName) {
+      state.blockedTotal += 1;
+      const r = getCurrentRank();
+      document.getElementById('int-app-name').textContent = `${appName} Locked!`;
+      document.getElementById('int-blocked-count').textContent = state.blockedTotal;
+      document.getElementById('int-rank-short').textContent = r.name;
+      const ov = document.getElementById('interceptor-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      updateDash();
+    }
+
+    document.getElementById('btn-int-return').addEventListener('click', () => {
+      document.getElementById('interceptor-overlay').classList.add('hidden');
+      document.getElementById('interceptor-overlay').classList.remove('flex');
+      state.xp += 10;
+      updateDash();
+      showToast('Discipline win! +10 XP earned.');
+    });
+
+    let unlockTimer = null;
+    document.getElementById('btn-int-wait').addEventListener('click', function () {
+      let left = 5;
+      this.disabled = true;
+      this.textContent = `Breathing pause... ${left}s`;
+      clearInterval(unlockTimer);
+      unlockTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(unlockTimer);
+          document.getElementById('interceptor-overlay').classList.add('hidden');
+          document.getElementById('interceptor-overlay').classList.remove('flex');
+          this.disabled = false;
+          this.textContent = 'Emergency Unlock (Hold 5s)';
+        } else {
+          this.textContent = `Breathing pause... ${left}s`;
+        }
+      }, 1000);
+    });
+
+    function renderLocker() {
+      const btn = document.getElementById('btn-shield-toggle');
+      btn.textContent = state.shieldActive ? 'GUARD ACTIVE 🔒' : 'GUARD OFF';
+      btn.className = state.shieldActive
+        ? 'px-3.5 py-1.5 rounded-full text-[11px] mono font-bold bg-emerald-500/20 border border-lime-400/50 text-lime-200 transition'
+        : 'px-3.5 py-1.5 rounded-full text-[11px] mono font-bold bg-rose-500/15 border border-rose-400/35 text-rose-200 transition';
+
+      const wrap = document.getElementById('locker-apps-list');
+      wrap.innerHTML = DISTRACTION_APPS.map(a => `
+        <button data-lock-app="${a.id}" class="rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2 text-xs transition ${a.locked ? 'bg-rose-950/35 border-rose-400/40 text-rose-100 hover:bg-rose-900/40' : 'bg-black/55 border-slate-800 text-slate-400'}">
+          <span class="truncate">${escapeHtml(a.name)}</span>
+          <span class="text-[10px] mono">${a.locked ? '🔒' : 'OPEN'}</span>
+        </button>
+      `).join('');
+      wrap.querySelectorAll('[data-lock-app]').forEach(el => {
+        el.addEventListener('click', () => {
+          const app = DISTRACTION_APPS.find(x => x.id === el.dataset.lockApp);
+          if (state.shieldActive && app.locked) {
+            triggerInterceptor(app.name);
+            return;
+          }
+          app.locked = !app.locked;
+          renderLocker();
+        });
+      });
+    }
+
+    document.getElementById('btn-shield-toggle').addEventListener('click', () => {
+      state.shieldActive = !state.shieldActive;
+      renderLocker();
+      showToast(state.shieldActive ? 'SKD Guard ON — tap any locked app to test STOP screen!' : 'SKD Guard paused.');
+    });
+
+    // =========================================================================
+    // 6. TIMER, YT STUDY, GATE, BOARD, JEE, WEIGHTAGE, VAULT, RANKS
+    // =========================================================================
+    function formatClock(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+    function renderTimer() {
+      document.getElementById('timer-display').textContent = formatClock(state.timerSecs);
+      document.getElementById('timer-phase').textContent = state.timerMode === 'pomodoro' ? 'FOCUS SPRINT' : 'STOPWATCH';
+      document.getElementById('timer-start-label').textContent = state.timerRunning ? 'Pause' : 'Start Focus';
+    }
+    document.getElementById('btn-timer-start').addEventListener('click', () => {
+      if (state.timerRunning) { clearInterval(state.timerInterval); state.timerRunning = false; }
+      else {
+        state.timerRunning = true;
+        if (!state.shieldActive) { state.shieldActive = true; renderLocker(); }
+        state.timerInterval = setInterval(() => {
+          if (state.timerMode === 'pomodoro') {
+            if (state.timerSecs > 0) state.timerSecs--;
+            else { clearInterval(state.timerInterval); state.timerRunning = false; state.xp += 50; updateDash(); showToast('Sprint complete! +50 XP'); state.timerSecs = state.pomoMins * 60; }
+          } else {
+            state.timerSecs++;
+            if (state.timerSecs % 600 === 0) { state.xp += 20; updateDash(); showToast('+20 Focus XP!'); }
+          }
+          renderTimer();
+        }, 1000);
+      }
+      renderTimer();
+    });
+    document.getElementById('btn-timer-reset').addEventListener('click', () => {
+      clearInterval(state.timerInterval); state.timerRunning = false;
+      state.timerSecs = state.timerMode === 'pomodoro' ? state.pomoMins * 60 : 0;
+      renderTimer();
+    });
+    document.querySelectorAll('.tmode-btn').forEach(b => b.addEventListener('click', () => {
+      clearInterval(state.timerInterval); state.timerRunning = false;
+      state.timerMode = b.dataset.tmode;
+      state.timerSecs = state.timerMode === 'pomodoro' ? state.pomoMins * 60 : 0;
+      document.getElementById('pomo-presets').classList.toggle('hidden', state.timerMode !== 'pomodoro');
+      document.querySelectorAll('.tmode-btn').forEach(x => x.className = x === b ? 'tmode-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 text-lime-200 font-medium' : 'tmode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white');
+      renderTimer();
+    }));
+    document.querySelectorAll('.pomo-preset').forEach(b => b.addEventListener('click', () => {
+      state.pomoMins = Number(b.dataset.mins); state.timerSecs = state.pomoMins * 60; renderTimer();
+    }));
+
+    const BANNED_YT = /bgmi|pubg|free fire|prank|reel|shorts|comedy|roast|vlog|movie|song|meme|cricket highlights|netflix/i;
+    document.getElementById('yt-curated-list').innerHTML = YT_CURATED.map(v => `
+      <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.topic)}" target="_blank" rel="noopener" class="rounded-xl bg-black/60 hover:bg-emerald-500/12 border border-slate-800 hover:border-lime-400/40 px-3 py-2 text-xs text-slate-200 flex items-center justify-between transition">
+        <span class="truncate pr-2">${escapeHtml(v.title)}</span><span class="text-lime-300 mono text-[10px]">WATCH →</span>
+      </a>
+    `).join('');
+    document.getElementById('btn-yt-search').addEventListener('click', () => {
+      const q = document.getElementById('yt-study-query').value.trim();
+      const s = document.getElementById('yt-status-msg');
+      if (!q) return;
+      if (BANNED_YT.test(q)) {
+        triggerInterceptor('YouTube Entertainment');
+        s.innerHTML = `<span class="text-rose-300 font-semibold">🚫 Blocked:</span> "${escapeHtml(q)}" isn't a study topic.`;
+      } else {
+        const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' CBSE class 10 lecture')}`;
+        s.innerHTML = `<span class="text-lime-300">✅ Approved:</span> <a href="${url}" target="_blank" rel="noopener" class="underline text-emerald-300">Open "${escapeHtml(q)}" lecture →</a>`;
+      }
+    });
+
+    // Gate Qualifier
+    function startGate() {
+      const n = document.getElementById('gate-name-input').value.trim();
+      if (n) state.studentName = n;
+      state.gateIdx = 0; state.gateScore = 0;
+      document.getElementById('gate-intro').classList.add('hidden');
+      document.getElementById('gate-result').classList.add('hidden');
+      document.getElementById('gate-quiz').classList.remove('hidden');
+      renderGateQ();
+    }
+    function renderGateQ() {
+      const q = GATE_QUESTIONS[state.gateIdx];
+      document.getElementById('gate-q-num').textContent = `Q${state.gateIdx + 1}/${GATE_QUESTIONS.length}`;
+      document.getElementById('gate-q-subj').textContent = q.subj;
+      document.getElementById('gate-q-score').textContent = `Correct: ${state.gateScore}`;
+      document.getElementById('gate-q-text').textContent = q.text;
+      const w = document.getElementById('gate-q-opts');
+      w.innerHTML = q.opts.map((o, i) => `<button data-gi="${i}" class="w-full text-left px-4 py-3 rounded-xl bg-black/60 hover:bg-emerald-500/15 border border-slate-700 hover:border-lime-400/50 text-sm text-white transition"><span class="mono text-lime-300 mr-2">${String.fromCharCode(65 + i)}.</span>${escapeHtml(o)}</button>`).join('');
+      w.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (Number(b.dataset.gi) === q.ans) state.gateScore++;
+        state.gateIdx++;
+        if (state.gateIdx < GATE_QUESTIONS.length) renderGateQ(); else finishGate();
+      }));
+    }
+    function finishGate() {
+      document.getElementById('gate-quiz').classList.add('hidden');
+      const rDiv = document.getElementById('gate-result');
+      rDiv.classList.remove('hidden');
+      const passed = state.gateScore >= 3;
+      if (passed) {
+        const bonus = state.gateScore * 45;
+        state.xp = Math.max(state.xp, bonus);
+        const rk = getCurrentRank();
+        rDiv.innerHTML = `
+          <div class="text-5xl">${rk.emoji}</div>
+          <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-lime-400/40 text-lime-300 text-xs mono font-bold">QUALIFIED • ${state.gateScore}/6</div>
+          <h3 class="text-2xl font-extrabold text-white">Welcome to SKD App, ${escapeHtml(state.studentName)}!</h3>
+          <p class="text-sm text-slate-300">Rank: <strong class="text-lime-300">${rk.name}</strong> (${rk.pct}% of students) • +${bonus} XP</p>
+          <button id="btn-enter-skd" class="px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-400 text-slate-950 font-extrabold text-sm">Enter SKD App →</button>
+        `;
+        document.getElementById('btn-enter-skd').addEventListener('click', () => {
+          document.getElementById('gate-overlay').classList.add('hidden');
+          updateDash();
+          showToast(`SKD App unlocked as ${rk.name}!`);
+        });
+      } else {
+        rDiv.innerHTML = `
+          <div class="text-5xl">⚡</div>
+          <h3 class="text-2xl font-bold text-white">${state.gateScore}/6 — Need 3/6 to Qualify</h3>
+          <div class="flex justify-center gap-3">
+            <button id="btn-retry-g" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Retry</button>
+            <button id="btn-skip-g" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm">Recovery Mode</button>
+          </div>
+        `;
+        document.getElementById('btn-retry-g').addEventListener('click', startGate);
+        document.getElementById('btn-skip-g').addEventListener('click', () => { document.getElementById('gate-overlay').classList.add('hidden'); updateDash(); });
+      }
+    }
+    document.getElementById('btn-start-gate').addEventListener('click', startGate);
+    document.getElementById('btn-retake-gate').addEventListener('click', () => {
+      document.getElementById('gate-overlay').classList.remove('hidden');
+      document.getElementById('gate-intro').classList.remove('hidden');
+      document.getElementById('gate-quiz').classList.add('hidden');
+      document.getElementById('gate-result').classList.add('hidden');
+    });
+
+    // Navigation
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('#main-nav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'music') { renderMusicCategories(); renderMusicGrid(); }
+      if (tab === 'board') { if (!state.currentBoardQ) loadNextBoardQ(); renderMistakes(); }
+      if (tab === 'jee') renderJeeQ();
+      if (tab === 'weightage') renderWeightage();
+      if (tab === 'vault') renderVault();
+      if (tab === 'ranks') renderRanks();
+      refreshIcons();
+    }
+    document.querySelectorAll('#main-nav .nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('nav-brand').addEventListener('click', () => switchTab('hub'));
+
+    // Board Arena
+    function loadNextBoardQ() {
+      const subj = document.getElementById('board-subj-filter').value;
+      const pool = BOARD_BANK.filter(q => subj === 'all' || q.subj === subj);
+      let unseen = pool.filter(q => !state.seenBoardIds.includes(q.id));
+      if (!unseen.length) { state.seenBoardIds = []; unseen = pool; }
+      const p = unseen[Math.floor(Math.random() * unseen.length)];
+      state.currentBoardQ = p; state.seenBoardIds.push(p.id);
+      const b = document.getElementById('board-quiz-body');
+      b.innerHTML = `
+        <div class="flex gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-lime-300 text-xs mono">${p.subj}</span><span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-xs">${p.ch}</span></div>
+        <h3 class="text-lg font-semibold text-white">${escapeHtml(p.q)}</h3>
+        <div class="grid gap-2.5">${p.opts.map((o, i) => `<button data-bi="${i}" class="board-opt text-left px-4 py-3 rounded-xl bg-black/60 hover:bg-emerald-500/15 border border-slate-700 hover:border-lime-400/50 text-sm text-white transition"><span class="mono text-lime-300 mr-2">${String.fromCharCode(65 + i)}.</span>${escapeHtml(o)}</button>`).join('')}</div>
+        <div id="board-fb" class="hidden rounded-2xl p-4 text-sm"></div>
+      `;
+      b.querySelectorAll('.board-opt').forEach(btn => btn.addEventListener('click', () => {
+        const fb = document.getElementById('board-fb'); fb.classList.remove('hidden');
+        b.querySelectorAll('.board-opt').forEach(x => x.disabled = true);
+        if (Number(btn.dataset.bi) === p.ans) {
+          state.streak++; const g = 20 + Math.min(20, state.streak * 4); state.xp += g;
+          fb.className = 'rounded-2xl p-4 text-sm bg-emerald-950/50 border border-lime-400/40 text-emerald-100';
+          fb.innerHTML = `<strong>✅ Correct! +${g} XP</strong><p class="mt-1">${escapeHtml(p.exp)}</p>`;
+          state.mistakes = state.mistakes.filter(m => m.id !== p.id);
+        } else {
+          state.streak = 0;
+          fb.className = 'rounded-2xl p-4 text-sm bg-rose-950/45 border border-rose-400/40 text-rose-100';
+          fb.innerHTML = `<strong>❌ Answer: ${escapeHtml(p.opts[p.ans])}</strong><p class="mt-1">${escapeHtml(p.exp)}</p>`;
+          if (!state.mistakes.some(m => m.id === p.id)) state.mistakes.unshift({ id: p.id, subj: p.subj, ch: p.ch, q: p.q });
+        }
+        renderMistakes(); updateDash();
+      }));
+    }
+    function renderMistakes() {
+      document.getElementById('mistake-badge').textContent = state.mistakes.length;
+      document.getElementById('mistake-list').innerHTML = state.mistakes.length
+        ? state.mistakes.map(m => `<div class="rounded-xl bg-black/60 border border-amber-400/25 p-3"><div class="text-[10px] mono text-amber-300">${m.subj} • ${m.ch}</div><div class="text-slate-200 mt-1 line-clamp-2">${escapeHtml(m.q)}</div></div>`).join('')
+        : `<div class="text-slate-500 italic">No mistakes logged yet.</div>`;
+    }
+    document.getElementById('btn-board-next').addEventListener('click', loadNextBoardQ);
+    document.getElementById('board-subj-filter').addEventListener('change', loadNextBoardQ);
+
+    // JEE Lab
+    function renderJeeQ() {
+      const pool = JEE_BANK.filter(q => state.jeeFilter === 'all' || q.subj === state.jeeFilter);
+      const q = pool[state.jeeIdx % pool.length];
+      const w = document.getElementById('jee-question-area');
+      w.innerHTML = `
+        <div class="flex flex-wrap justify-between gap-2">
+          <div class="flex gap-2"><span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-xs mono font-bold">${q.subj}</span><span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-200 text-xs">${q.topic}</span></div>
+          <button id="btn-jee-next" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Next →</button>
+        </div>
+        <h3 class="text-lg font-semibold text-white">${escapeHtml(q.q)}</h3>
+        <div class="grid sm:grid-cols-2 gap-2.5">${q.opts.map((o, i) => `<button data-ji="${i}" class="jee-opt text-left px-4 py-3 rounded-xl bg-black/60 hover:bg-amber-500/15 border border-slate-700 hover:border-amber-400/50 text-sm text-white transition"><span class="mono text-amber-300 mr-2">${String.fromCharCode(65 + i)}.</span>${escapeHtml(o)}</button>`).join('')}</div>
+        <div id="jee-sol" class="hidden rounded-2xl p-4 text-sm"></div>
+      `;
+      w.querySelectorAll('.jee-opt').forEach(b => b.addEventListener('click', () => {
+        const s = document.getElementById('jee-sol'); s.classList.remove('hidden');
+        w.querySelectorAll('.jee-opt').forEach(x => x.disabled = true);
+        if (Number(b.dataset.ji) === q.ans) {
+          state.xp += 45; s.className = 'rounded-2xl p-4 text-sm bg-emerald-950/50 border border-lime-400/40 text-emerald-100';
+          s.innerHTML = `<strong>🔥 +45 XP (+4 Mark)</strong><p class="mt-1">${escapeHtml(q.sol)}</p>`;
+        } else {
+          s.className = 'rounded-2xl p-4 text-sm bg-rose-950/45 border border-rose-400/40 text-rose-100';
+          s.innerHTML = `<strong>Answer: ${escapeHtml(q.opts[q.ans])}</strong><p class="mt-1">${escapeHtml(q.sol)}</p>`;
+        }
+        updateDash();
+      }));
+      document.getElementById('btn-jee-next').addEventListener('click', () => { state.jeeIdx++; renderJeeQ(); });
+    }
+    document.querySelectorAll('.jee-filter').forEach(b => b.addEventListener('click', () => {
+      state.jeeFilter = b.dataset.jeef; state.jeeIdx = 0;
+      document.querySelectorAll('.jee-filter').forEach(x => x.className = x === b ? 'jee-filter px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-medium' : 'jee-filter px-3 py-1.5 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs');
+      renderJeeQ();
+    }));
+
+    // Weightage
+    function renderWeightage() {
+      const rows = WEIGHTAGE_DATA[state.weightageSubj];
+      document.getElementById('weightage-chart-title').textContent = `${state.weightageSubj} — Avg Marks`;
+      destroyChart('weightage');
+      charts.weightage = new Chart(document.getElementById('weightageChart'), {
+        type: 'bar',
+        data: { labels: rows.map(r => r.ch.length > 20 ? r.ch.slice(0, 18) + '…' : r.ch), datasets: [{ data: rows.map(r => r.marks), backgroundColor: rows.map(r => r.trend === 'High' ? 'rgba(163,230,53,0.8)' : r.trend === 'Medium' ? 'rgba(45,212,191,0.72)' : 'rgba(148,163,184,0.5)'), borderRadius: 5 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { color: '#94a3b8' } }, y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 10 } } } }, plugins: { legend: { display: false } } }
+      });
+      const list = document.getElementById('weightage-list');
+      list.innerHTML = rows.map(r => {
+        const chk = !!state.checkedChapters[r.ch];
+        return `<label class="rounded-xl bg-black/60 border border-emerald-950 hover:border-lime-400/35 px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer"><div class="flex items-center gap-3 min-w-0"><input type="checkbox" data-ch="${escapeHtml(r.ch)}" ${chk ? 'checked' : ''} class="w-4 h-4 accent-lime-400"><span class="text-xs sm:text-sm ${chk ? 'line-through text-slate-500' : 'text-white'} truncate">${escapeHtml(r.ch)}</span></div><span class="mono text-xs font-bold text-lime-300">${r.marks}M</span></label>`;
+      }).join('');
+      list.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => { state.checkedChapters[cb.dataset.ch] = cb.checked; if (cb.checked) state.xp += 15; updateDash(); renderWeightage(); }));
+    }
+    document.querySelectorAll('.wsubj-btn').forEach(b => b.addEventListener('click', () => {
+      state.weightageSubj = b.dataset.wsubj;
+      document.querySelectorAll('.wsubj-btn').forEach(x => x.className = x === b ? 'wsubj-btn px-4 py-2 rounded-xl bg-emerald-500/20 border border-lime-400/45 text-lime-200 text-xs font-semibold' : 'wsubj-btn px-4 py-2 rounded-xl bg-black/70 border border-slate-700 text-slate-300 text-xs font-semibold');
+      renderWeightage();
+    }));
+
+    // Vault
+    function renderVault() {
+      const q = document.getElementById('vault-search').value.trim().toLowerCase();
+      const list = VAULT_ITEMS.filter(v => !q || v.title.toLowerCase().includes(q) || v.expr.toLowerCase().includes(q));
+      document.getElementById('vault-grid').innerHTML = list.map(v => `<div class="glass glass-hover rounded-2xl p-4 space-y-2"><span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-lime-300 text-[10px] mono uppercase">${v.subj}</span><div class="text-sm font-bold text-white">${escapeHtml(v.title)}</div><div class="rounded-xl bg-black/70 border border-emerald-950 px-3 py-2 text-xs mono text-emerald-200 ${state.vaultTestMe ? 'blur-answer' : ''}" onclick="this.classList.toggle('revealed')">${escapeHtml(v.expr)}</div></div>`).join('');
+    }
+    document.getElementById('vault-search').addEventListener('input', renderVault);
+    document.getElementById('btn-vault-testme').addEventListener('click', () => { state.vaultTestMe = !state.vaultTestMe; document.getElementById('btn-vault-testme').textContent = `Test Me: ${state.vaultTestMe ? 'ON' : 'OFF'}`; renderVault(); });
+
+    // Ranks
+    function renderRanks() {
+      const cur = getCurrentRank();
+      destroyChart('rankDist');
+      charts.rankDist = new Chart(document.getElementById('rankDistChart'), {
+        type: 'bar',
+        data: { labels: GENZ_RANKS.map(r => r.name), datasets: [{ data: GENZ_RANKS.map(r => r.pct), backgroundColor: GENZ_RANKS.map(r => r.id === cur.id ? '#a3e635' : r.color + '88'), borderRadius: 5 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { color: '#94a3b8' } }, y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 10 } } } }, plugins: { legend: { display: false } } }
+      });
+      document.getElementById('ranks-ladder-grid').innerHTML = GENZ_RANKS.map(r => `
+        <div class="rounded-2xl p-3.5 border ${r.id === cur.id ? 'bg-emerald-500/15 border-lime-400' : 'bg-black/60 border-slate-800'} flex items-start justify-between gap-2">
+          <div><div class="flex items-center gap-1.5"><span>${r.emoji}</span><span class="text-sm font-bold text-white">${r.name}</span>${r.id === cur.id ? '<span class="px-1.5 py-0.5 rounded bg-lime-400 text-slate-950 text-[9px] mono font-bold">YOU</span>' : ''}</div><p class="text-[11px] text-slate-400 mt-1">${r.desc}</p></div>
+          <div class="text-right shrink-0"><div class="mono text-xs font-bold" style="color:${r.color}">${r.pct}%</div><div class="mono text-[10px] text-slate-500">${r.minXp}+ XP</div></div>
+        </div>
+      `).join('');
+    }
+
+    // Boot
+    renderPermissions();
+    renderLocker();
+    renderTimer();
+    renderMusicCategories();
+    renderMusicGrid();
+    updateDash();
+    refreshIcons();
+  </script>
+</body>
+</html>
