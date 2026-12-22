@@ -1,3 +1,5 @@
+
+
 name: Build SKD App APK
 
 on:
@@ -12,6 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip SKDAppAndroid project
         run: unzip -o "SKDAppAndroid (1).zip"
+      - name: Enable AndroidX
+        working-directory: SKDAppAndroid
+        run: printf "android.useAndroidX=true\nandroid.enableJetifier=true\n" > gradle.properties
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -21,9 +26,10 @@ jobs:
           gradle-version: '8.7'
       - name: Build Debug APK
         working-directory: SKDAppAndroid
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: SKD-App-APK
           path: SKDAppAndroid/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+    
