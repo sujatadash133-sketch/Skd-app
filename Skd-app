@@ -1,0 +1,29 @@
+name: Build SKD App APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip SKDAppAndroid project
+        run: unzip -o SKDAppAndroid.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build Debug APK
+        working-directory: SKDAppAndroid
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SKD-App-APK
+          path: SKDAppAndroid/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
